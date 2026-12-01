@@ -85,6 +85,9 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
     private static final String FM_SEEK_PREVIOUS = "fmradio.seek.previous";
     private static final String FM_SEEK_NEXT = "fmradio.seek.next";
     private static final String FM_TURN_OFF = "fmradio.turnoff";
+    // LightningOS: used by the home screen widget
+    public static final String FM_TUNE = "fmradio.tune";
+    public static final String EXTRA_STATION = "station";
     private static final String CMDPAUSE = "pause";
 
     // HandlerThread Keys
@@ -1211,12 +1214,15 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
         }
 
         if (mFmRecorder == null) {
-            mFmRecorder = new FmRecorder(mAudioRecord.getFormat());
+            mFmRecorder = new FmRecorder(FmTuner.DEMO ? demoFormat() : mAudioRecord.getFormat());
             mFmRecorder.registerRecorderStateListener(FmService.this);
         }
 
         if (isSdcardReady(sRecordingSdcard)) {
             mFmRecorder.startRecording(mContext);
+            if (FmTuner.DEMO) {
+                startDemoAudio();
+            }
             if (mAudioPatch != null) {
                 Log.d(TAG, "Switching to SW rendering on recording start");
                 releaseAudioPatch();
@@ -1246,6 +1252,7 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
     }
 
     private boolean stopRecording() {
+        stopDemoAudio();
         if (mFmRecorder == null) {
             Log.e(TAG, "stopRecording, called without a valid recorder!!");
             return false;
@@ -1362,6 +1369,7 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
     public void onCreate() {
         super.onCreate();
         CrashActivity.install(this);
+        sRunning = true;
         mContext = getApplicationContext();
         mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mMediaButtonIntentReceiver.setMediaHandleListener(listener);
@@ -1601,6 +1609,11 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
 
     @Override
     public void onDestroy() {
+        sRunning = false;
+        sPoweredUp = false;
+        cancelSleepTimer();
+        stopDemoAudio();
+        FmWidget.updateAll(this);
         mAudioManager.setParameters("AudioFmPreStop=0");
         setMute(true);
         mMediaSession.setMediaButtonReceiver(null);
@@ -1674,6 +1687,16 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
                 seekStationAsync(FmUtils.computeFrequency(mCurrentStation), true);
             } else if (FM_TURN_OFF.equals(action)) {
                 powerDownAsync();
+            } else if (FM_TUNE.equals(action)) {
+                // LightningOS: widget favourite
+                int station = intent.getIntExtra(EXTRA_STATION, 0);
+                if (FmUtils.isValidStation(station)) {
+                    if (mPowerStatus == POWER_UP) {
+                        tuneStationAsync(FmUtils.computeFrequency(station));
+                    } else if (mPowerStatus == POWER_DOWN) {
+                        powerUpAsync(FmUtils.computeFrequency(station));
+                    }
+                }
             }
         }
         return START_NOT_STICKY;
@@ -1999,8 +2022,9 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
                     getString(R.string.notif_next) , pIntent);
         }
         mNotificationBuilder.setContentIntent(pAIntent);
-        Bitmap largeIcon = FmUtils.createNotificationLargeIcon(mContext,
-                FmUtils.formatStation(mCurrentStation));
+        // LightningOS: the station logo (initials) as the notification picture
+        Bitmap largeIcon = StationLogo.bitmap(mContext, stationName, mCurrentStation, false,
+                (int) getResources().getDimension(android.R.dimen.notification_large_icon_width));
         mNotificationBuilder.setLargeIcon(largeIcon);
         // Show FM Radio if empty
         if (TextUtils.isEmpty(stationName)) {
@@ -2377,6 +2401,9 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
      * @param bundle The message to activity
      */
     private void notifyActivityStateChanged(Bundle bundle) {
+        // LightningOS: keep the home screen widget in step
+        sPoweredUp = (mPowerStatus == POWER_UP);
+        FmWidget.updateAll(mContext);
         if (!mRecords.isEmpty()) {
             synchronized (mRecords) {
                 Iterator<Record> iterator = mRecords.iterator();
@@ -2843,6 +2870,135 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
      *
      * @return sdcard path like "/storage/sdcard0"
      */
+    // ---- LightningOS additions ----
+
+    private static volatile boolean sRunning = false;
+    private static volatile boolean sPoweredUp = false;
+
+    /** True while the service is alive (used by the widget). */
+    public static boolean isRunning() {
+        return sRunning;
+    }
+
+    /** True while the radio is on (used by the widget). */
+    public static boolean isPoweredUp() {
+        return sRunning && sPoweredUp;
+    }
+
+    private final Handler mSleepHandler = new Handler(Looper.getMainLooper());
+    private long mSleepAt = 0;
+    private final Runnable mSleepRunnable = new Runnable() {
+        @Override
+        public void run() {
+            mSleepAt = 0;
+            if (getRecorderState() == FmRecorder.STATE_RECORDING) {
+                stopRecordingAsync();
+            }
+            if (mPowerStatus == POWER_UP) {
+                powerDownAsync();
+            }
+        }
+    };
+
+    /** Turns the radio off after {@code minutes}; 0 cancels the timer. */
+    public void setSleepTimer(int minutes) {
+        mSleepHandler.removeCallbacks(mSleepRunnable);
+        if (minutes <= 0) {
+            mSleepAt = 0;
+            return;
+        }
+        final long delay = minutes * 60_000L;
+        mSleepAt = System.currentTimeMillis() + delay;
+        mSleepHandler.postDelayed(mSleepRunnable, delay);
+    }
+
+    private void cancelSleepTimer() {
+        mSleepHandler.removeCallbacks(mSleepRunnable);
+        mSleepAt = 0;
+    }
+
+    /** Minutes left on the sleep timer (rounded up), or 0 when it is off. */
+    public int getSleepMinutesLeft() {
+        if (mSleepAt == 0) {
+            return 0;
+        }
+        final long left = mSleepAt - System.currentTimeMillis();
+        return left <= 0 ? 0 : (int) ((left + 59_999L) / 60_000L);
+    }
+
+    // Demo tuner: recordings get a soft made-up tune so the recordings screen can be tried
+    // on phones without an FM chip.
+    private Thread mDemoAudioThread;
+
+    private static AudioFormat demoFormat() {
+        return new AudioFormat.Builder()
+                .setSampleRate(SAMPLE_RATE)
+                .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .build();
+    }
+
+    private synchronized void startDemoAudio() {
+        stopDemoAudio();
+        final int station = mCurrentStation;
+        mDemoAudioThread = new Thread("FmDemoAudio") {
+            @Override
+            public void run() {
+                final int frames = 2048;
+                final byte[] buf = new byte[frames * 4];
+                // a different little chord for every station
+                final double[] scale = {261.63, 293.66, 329.63, 392.00, 440.00, 523.25};
+                final int seed = station % 7;
+                long n = 0;
+                final long start = System.nanoTime();
+                while (!isInterrupted()) {
+                    for (int i = 0; i < frames; i++, n++) {
+                        final double t = n / (double) SAMPLE_RATE;
+                        final int beat = (int) (t * 2.5);
+                        final double f = scale[(beat * 2 + seed) % scale.length];
+                        final double inBeat = t * 2.5 - beat;
+                        final double env = Math.exp(-3.5 * inBeat);
+                        double v = 0.22 * env * Math.sin(2 * Math.PI * f * t)
+                                + 0.08 * Math.sin(2 * Math.PI * f / 2 * t)
+                                + 0.012 * (Math.random() * 2 - 1);
+                        final short sample = (short) (Math.max(-1, Math.min(1, v)) * 32767);
+                        final int o = i * 4;
+                        buf[o] = (byte) sample;
+                        buf[o + 1] = (byte) (sample >> 8);
+                        buf[o + 2] = (byte) sample;
+                        buf[o + 3] = (byte) (sample >> 8);
+                    }
+                    final FmRecorder recorder = mFmRecorder;
+                    if (recorder != null) {
+                        recorder.encode(buf.clone());
+                    }
+                    // keep real time
+                    final long due = start + n * 1_000_000_000L / SAMPLE_RATE;
+                    final long wait = (due - System.nanoTime()) / 1_000_000L;
+                    if (wait > 0) {
+                        try {
+                            Thread.sleep(wait);
+                        } catch (InterruptedException e) {
+                            return;
+                        }
+                    }
+                }
+            }
+        };
+        mDemoAudioThread.start();
+    }
+
+    private synchronized void stopDemoAudio() {
+        if (mDemoAudioThread != null) {
+            mDemoAudioThread.interrupt();
+            try {
+                mDemoAudioThread.join(500);
+            } catch (InterruptedException ignored) {
+            }
+            mDemoAudioThread = null;
+        }
+    }
+
     public static String getRecordingSdcard() {
         return sRecordingSdcard;
     }

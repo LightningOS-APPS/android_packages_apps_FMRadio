@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Main screen -->
+    <string name="fm_status_playing">Playing</string>
+    <string name="fm_status_off">Radio off</string>
+    <string name="fm_status_tuning">Tuning…</string>
+    <string name="fm_status_demo">Demo tuner</string>
+    <string name="fm_mhz">MHz</string>
+    <string name="fm_name_station">Tap to name this station</string>
+    <string name="fm_dial_hint">Drag the dial to fine-tune</string>
+    <string name="fm_chip_save">Save</string>
+    <string name="fm_chip_saved">Saved</string>
+    <string name="fm_chip_speaker">Speaker</string>
+    <string name="fm_chip_headphones">Headphones</string>
+    <string name="fm_chip_record">Record</string>
+    <string name="fm_favorites">Favourites</string>
+    <string name="fm_favorites_empty">Tap Save to pin a station here</string>
+    <string name="fm_prev_saved">Previous saved station</string>
+    <string name="fm_next_saved">Next saved station</string>
+    <string name="fm_seek_down">Seek down</string>
+    <string name="fm_seek_up">Seek up</string>
+    <string name="fm_play">Turn radio on</string>
+    <string name="fm_pause">Turn radio off</string>
+    <string name="fm_more">More options</string>
+    <string name="fm_add_favorite">Add a station</string>
+    <string name="fm_no_saved">Save some stations first</string>
+    <string name="fm_no_antenna_title">Plug in headphones</string>
+    <string name="fm_no_antenna_body">Wired headphones work as the radio aerial.</string>
+
+    <!-- Menus -->
+    <string name="fm_menu_stations">Stations</string>
+    <string name="fm_menu_recordings">Recordings</string>
+    <string name="fm_menu_rename">Rename station</string>
+    <string name="fm_menu_remove_favorite">Remove from favourites</string>
+    <string name="fm_menu_remove_station">Remove station</string>
+
+    <!-- Rename -->
+    <string name="fm_rename_title">Rename %1$s MHz</string>
+    <string name="fm_rename_hint">Station name</string>
+    <string name="fm_rename_reset">Use broadcast name</string>
+    <string name="fm_renamed">Station renamed</string>
+
+    <!-- Sleep timer -->
+    <string name="fm_sleep_title">Sleep timer</string>
+    <string name="fm_sleep_off">Off</string>
+    <string name="fm_sleep_minutes">%1$d minutes</string>
+    <string name="fm_sleep_hour">1 hour</string>
+    <string name="fm_sleep_90">1 hour 30 minutes</string>
+    <string name="fm_sleep_left">Radio turns off in %1$d min</string>
+    <string name="fm_sleep_set">The radio turns off in %1$d min</string>
+    <string name="fm_sleep_cancelled">Sleep timer off</string>
+
+    <!-- Stations -->
+    <string name="fm_stations_title">Stations</string>
+    <string name="fm_scan">Scan</string>
+    <string name="fm_scanning">Scanning…</string>
+    <string name="fm_station_count">%1$d stations</string>
+    <string name="fm_station_playing">%1$s MHz · playing</string>
+    <string name="fm_station_freq">%1$s MHz</string>
+    <string name="fm_unnamed">Unnamed station</string>
+
+    <!-- Recordings -->
+    <string name="fm_recordings_title">Recordings</string>
+    <string name="fm_recordings_empty_title">No recordings yet</string>
+    <string name="fm_recordings_empty_body">Tap Record while the radio plays to save what\'s on.</string>
+    <string name="fm_recording_rename">Rename recording</string>
+    <string name="fm_recording_delete">Delete recording</string>
+    <string name="fm_recording_delete_confirm">Delete %1$s?</string>
+    <string name="fm_recording_deleted">Recording deleted</string>
+    <string name="fm_recording_share">Share</string>
+    <string name="fm_recording_exists">A recording with that name already exists</string>
+    <string name="fm_delete">Delete</string>
+
+    <!-- Widget -->
+    <string name="fm_widget_description">Play the radio and jump to your favourite stations</string>
+    <string name="fm_widget_off">Off</string>
+    <string name="fm_widget_on">On</string>
+</resources>

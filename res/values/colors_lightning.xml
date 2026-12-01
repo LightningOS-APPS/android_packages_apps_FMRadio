@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- LightningOS: Material 3 colours. values-v31 swaps these for the wallpaper colours. -->
+<resources>
+    <color name="fm_surface">#FBF8FF</color>
+    <color name="fm_container">#EFEDF6</color>
+    <color name="fm_container_high">#E4E1EC</color>
+    <color name="fm_primary">#4F5B92</color>
+    <color name="fm_on_primary">#FFFFFF</color>
+    <color name="fm_primary_container">#DDE1FF</color>
+    <color name="fm_on_primary_container">#071451</color>
+    <color name="fm_secondary_container">#E0E1F9</color>
+    <color name="fm_on_secondary_container">#181A2C</color>
+    <color name="fm_tertiary_container">#FED7F2</color>
+    <color name="fm_on_tertiary_container">#2F1129</color>
+    <color name="fm_on_surface">#1B1B21</color>
+    <color name="fm_on_surface_variant">#45464F</color>
+    <color name="fm_outline">#767680</color>
+    <color name="fm_outline_variant">#C6C5D0</color>
+    <color name="fm_error">#BA1A1A</color>
+</resources>

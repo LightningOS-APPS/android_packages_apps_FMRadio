@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <color name="fm_surface">#121318</color>
+    <color name="fm_container">#1F1F25</color>
+    <color name="fm_container_high">#292A2F</color>
+    <color name="fm_primary">#B8C4FF</color>
+    <color name="fm_on_primary">#202C61</color>
+    <color name="fm_primary_container">#374379</color>
+    <color name="fm_on_primary_container">#DDE1FF</color>
+    <color name="fm_secondary_container">#444559</color>
+    <color name="fm_on_secondary_container">#E0E1F9</color>
+    <color name="fm_tertiary_container">#5D3F57</color>
+    <color name="fm_on_tertiary_container">#FED7F2</color>
+    <color name="fm_on_surface">#E4E1E9</color>
+    <color name="fm_on_surface_variant">#C6C5D0</color>
+    <color name="fm_outline">#90909A</color>
+    <color name="fm_outline_variant">#45464F</color>
+    <color name="fm_error">#FFB4AB</color>
+</resources>

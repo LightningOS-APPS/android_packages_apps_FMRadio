@@ -17,25 +17,112 @@
 
 <resources>
 
-    <style name="AppTheme" parent="@android:style/Theme.Material.Light">
-        <item name="android:colorPrimaryDark">@color/theme_primarydark_color</item>
-        <item name="android:colorPrimary">@color/theme_primary_color</item>
-        <item name="android:windowBackground">@color/theme_windowBackground</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:actionOverflowButtonStyle">@style/FmOverflowButtonStyle</item>
+    <!-- LightningOS: Material 3 Expressive themes; dark versions live in values-night -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/fm_primary</item>
+        <item name="android:colorPrimaryDark">@color/fm_surface</item>
+        <item name="android:colorAccent">@color/fm_primary</item>
+        <item name="android:colorControlNormal">@color/fm_on_surface_variant</item>
+        <item name="android:textColorPrimary">@color/fm_on_surface</item>
+        <item name="android:textColorSecondary">@color/fm_on_surface_variant</item>
+        <item name="android:windowBackground">@color/fm_surface</item>
+        <item name="android:statusBarColor">@color/fm_surface</item>
+        <item name="android:navigationBarColor">@color/fm_surface</item>
+        <item name="android:windowLightStatusBar">@bool/fm_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/fm_light_bars</item>
+        <item name="android:alertDialogTheme">@style/FmDialog</item>
+        <item name="android:popupMenuStyle">@style/FmPopupMenu</item>
     </style>
 
     <style name="LightTheme" parent="@android:style/Theme.Material.Light">
-        <item name="android:textColorPrimary">@color/theme_title_color</item>
-        <item name="android:colorPrimaryDark">@color/theme_primarydark_color</item>
-        <item name="android:colorPrimary">@color/theme_primary_color</item>
-        <item name="android:windowBackground">@color/white_color</item>
+        <item name="android:colorPrimary">@color/fm_surface</item>
+        <item name="android:colorPrimaryDark">@color/fm_surface</item>
+        <item name="android:colorAccent">@color/fm_primary</item>
+        <item name="android:textColorPrimary">@color/fm_on_surface</item>
+        <item name="android:textColorSecondary">@color/fm_on_surface_variant</item>
+        <item name="android:windowBackground">@color/fm_surface</item>
+        <item name="android:statusBarColor">@color/fm_surface</item>
+        <item name="android:navigationBarColor">@color/fm_surface</item>
+        <item name="android:windowLightStatusBar">@bool/fm_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/fm_light_bars</item>
+        <item name="android:actionBarStyle">@style/FmActionBar</item>
+        <item name="android:alertDialogTheme">@style/FmDialog</item>
         <item name="android:windowNoTitle">false</item>
+    </style>
+
+    <style name="FmActionBar" parent="@android:style/Widget.Material.Light.ActionBar.Solid">
+        <item name="android:background">@color/fm_surface</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:titleTextStyle">@style/FmActionBarTitle</item>
+    </style>
+
+    <style name="FmActionBarTitle" parent="@android:style/TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/fm_on_surface</item>
+    </style>
+
+    <style name="FmDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/fm_primary</item>
+        <item name="android:colorBackground">@color/fm_container</item>
+        <item name="android:textColorPrimary">@color/fm_on_surface</item>
+        <item name="android:windowBackground">@drawable/fm_dialog_bg</item>
+    </style>
+
+    <style name="FmPopupMenu" parent="@android:style/Widget.Material.Light.PopupMenu">
+        <item name="android:popupBackground">@drawable/fm_popup_bg</item>
     </style>
 
     <!-- The more menu icon in Light theme is black, change it to white -->
     <style name="FmOverflowButtonStyle" parent="@android:style/Widget.Material.ActionButton.Overflow">
         <item name="android:src">@drawable/ic_menu_moreoverflow_material</item>
+    </style>
+
+    <!-- Main screen pieces -->
+    <style name="FmChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:background">@drawable/fm_chip_bg</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/fm_chip_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">@color/fm_chip_content</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="FmIconButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/fm_ripple_round</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/fm_on_surface_variant</item>
+    </style>
+
+    <style name="FmTonalButton" parent="FmIconButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:padding">15dp</item>
+        <item name="android:background">@drawable/fm_tonal_round</item>
+        <item name="android:tint">@color/fm_on_secondary_container</item>
+    </style>
+
+    <style name="WidgetPill">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:layout_marginEnd">3dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/widget_pill_off</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/fm_on_surface</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
 </resources>

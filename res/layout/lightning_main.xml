@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- LightningOS: Material 3 Expressive now playing screen -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fm_surface"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:id="@+id/fm_main"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <!-- Top bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/app_name"
+                    android:textColor="@color/fm_on_surface"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/fm_sleep_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/fm_primary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/fm_btn_sleep"
+                style="@style/FmIconButton"
+                android:contentDescription="@string/fm_sleep_title"
+                android:src="@drawable/ic_fm_bedtime" />
+
+            <ImageButton
+                android:id="@+id/fm_btn_more"
+                style="@style/FmIconButton"
+                android:contentDescription="@string/fm_more"
+                android:src="@drawable/ic_fm_more" />
+        </LinearLayout>
+
+        <!-- Frequency in an expressive shape -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="200dp">
+
+            <com.android.fmradio.views.BlobView
+                android:id="@+id/fm_blob"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="8dp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/fm_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/fm_on_primary_container"
+                    android:gravity="center_vertical"
+                    android:textColor="@color/fm_on_primary_container"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/station_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/fm_on_primary_container"
+                    android:textSize="64sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fm_mhz"
+                    android:textColor="@color/fm_on_primary_container"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Station name and radio text -->
+        <LinearLayout
+            android:id="@+id/fm_name_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:background="@drawable/fm_row_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="6dp">
+
+            <ImageView
+                android:id="@+id/fm_logo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="12dp"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/station_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:textColor="@color/fm_on_surface"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/station_rds"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="marquee"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:singleLine="true"
+                    android:textColor="@color/fm_on_surface_variant"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Tuning dial -->
+        <com.android.fmradio.views.TuningDial
+            android:id="@+id/fm_dial"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/fm_dial_bg"
+            android:contentDescription="@string/fm_dial_hint" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:text="@string/fm_dial_hint"
+            android:textColor="@color/fm_on_surface_variant"
+            android:textSize="12sp" />
+
+        <!-- Transport controls -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageButton
+                android:id="@+id/fm_btn_prev_saved"
+                style="@style/FmIconButton"
+                android:contentDescription="@string/fm_prev_saved"
+                android:src="@drawable/ic_fm_skip_previous" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/button_prevstation"
+                style="@style/FmTonalButton"
+                android:contentDescription="@string/fm_seek_down"
+                android:src="@drawable/ic_fm_seek_down" />
+
+            <ImageButton
+                android:id="@+id/play_button"
+                android:layout_width="104dp"
+                android:layout_height="72dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/fm_play_bg"
+                android:contentDescription="@string/fm_play"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_fm_play"
+                android:tint="@color/fm_on_primary" />
+
+            <ImageButton
+                android:id="@+id/button_nextstation"
+                style="@style/FmTonalButton"
+                android:contentDescription="@string/fm_seek_up"
+                android:src="@drawable/ic_fm_seek_up" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/fm_btn_next_saved"
+                style="@style/FmIconButton"
+                android:contentDescription="@string/fm_next_saved"
+                android:src="@drawable/ic_fm_skip_next" />
+        </LinearLayout>
+
+        <!-- Chips -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/button_add_to_favorite"
+                style="@style/FmChip"
+                android:drawableStart="@drawable/ic_fm_star_border"
+                android:text="@string/fm_chip_save" />
+
+            <TextView
+                android:id="@+id/fm_chip_speaker"
+                style="@style/FmChip"
+                android:drawableStart="@drawable/ic_fm_headset"
+                android:text="@string/fm_chip_headphones" />
+
+            <TextView
+                android:id="@+id/fm_chip_record"
+                style="@style/FmChip"
+                android:drawableStart="@drawable/ic_fm_record"
+                android:text="@string/fm_chip_record" />
+        </LinearLayout>
+
+        <!-- Favourites -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="20dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/fm_favorites"
+            android:textColor="@color/fm_on_surface_variant"
+            android:textSize="14sp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:clipToPadding="false"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/fm_favorites_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Shown when there is no aerial -->
+    <LinearLayout
+        android:id="@+id/fm_no_antenna"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/fm_tonal_round"
+            android:importantForAccessibility="no"
+            android:padding="24dp"
+            android:src="@drawable/ic_fm_headset"
+            android:tint="@color/fm_on_secondary_container" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/fm_no_antenna_title"
+            android:textColor="@color/fm_on_surface"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/fm_no_antenna_body"
+            android:textColor="@color/fm_on_surface_variant"
+            android:textSize="15sp" />
+    </LinearLayout>
+</FrameLayout>

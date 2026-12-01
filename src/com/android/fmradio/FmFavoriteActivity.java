@@ -35,6 +35,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 import android.text.SpannableString;
+import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -46,11 +47,13 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -72,6 +75,8 @@ public class FmFavoriteActivity extends Activity {
     private static final String GPS_NOT_LOCATED_DIALOG = "GPS_NOT_LOCATED_DIALOG";
 
     private ListView mLvFavorites = null; // list view
+    private TextView mScanButton = null;
+    private TextView mCountView = null;
 
     LinearLayout mSearchTips = null;
 
@@ -99,18 +104,23 @@ public class FmFavoriteActivity extends Activity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        CrashActivity.install(this);
         // Bind the activity to FM audio stream.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        getWindow().requestFeature(Window.FEATURE_ACTION_BAR);
-        setContentView(R.layout.favorite);
-        // display action bar and navigation button
-        ActionBar actionBar = getActionBar();
-        actionBar.setTitle(getString(R.string.station_title));
-        actionBar.setDisplayHomeAsUpEnabled(true);
+        // LightningOS: Material 3 station list with its own top bar and Scan button
+        setContentView(R.layout.lightning_stations);
+        ((TextView) findViewById(R.id.fm_title)).setText(R.string.fm_stations_title);
+        findViewById(R.id.fm_back).setOnClickListener(v -> onBackPressed());
+        mScanButton = (TextView) findViewById(R.id.fm_action);
+        mScanButton.setVisibility(View.VISIBLE);
+        mScanButton.setText(R.string.fm_scan);
+        mScanButton.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fm_scan, 0, 0, 0);
+        mScanButton.setOnClickListener(v -> startScan());
+        mCountView = (TextView) findViewById(R.id.fm_station_count);
         mLocationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         mContext = getApplicationContext();
 
-        mMyAdapter = new MyFavoriteAdapter(mContext);
+        mMyAdapter = new MyFavoriteAdapter(this);
         mLvFavorites = (ListView) findViewById(R.id.station_list);
         mSearchTips = (LinearLayout) findViewById(R.id.search_tips);
         mSearchProgress = (ProgressBar) findViewById(R.id.search_progress);
@@ -139,6 +149,29 @@ public class FmFavoriteActivity extends Activity {
         });
 
         // Finish favorite when exit FM
+        mLvFavorites.setOnItemLongClickListener((parent, view, position, id) -> {
+            final int frequency = mMyAdapter.getStationFreq(position);
+            if (frequency == -1) {
+                return false;
+            }
+            final PopupMenu menu = new PopupMenu(FmFavoriteActivity.this, view);
+            menu.getMenu().add(0, 1, 0, R.string.fm_menu_rename);
+            menu.getMenu().add(0, 2, 1, R.string.fm_menu_remove_station);
+            menu.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == 1) {
+                    StationEditor.rename(FmFavoriteActivity.this, frequency,
+                            () -> mMyAdapter.swipResult(getData()));
+                } else {
+                    FmStation.deleteStationInDb(mContext, frequency);
+                    FmWidget.updateAll(mContext);
+                    mMyAdapter.swipResult(getData());
+                }
+                return true;
+            });
+            menu.show();
+            return true;
+        });
+
         mExitListener = new FmService.OnExitListener() {
             @Override
             public void onExit() {
@@ -163,46 +196,29 @@ public class FmFavoriteActivity extends Activity {
      * @param item The selected menu item
      * @return true to consume it, false to can handle other
      */
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                onBackPressed();
-                break;
-            case R.id.fm_station_list_refresh:
-                if (null != mService) {
-                    refreshMenuItem(false);
-
-                    mMyAdapter.swipResult(null);
-                    mLvFavorites.setEmptyView(mSearchTips);
-                    mSearchProgress.setIndeterminate(true);
-
-                    // If current location and last location exceed defined distance, delete the RDS database
-                    if (isGpsOpen()) {
-                        mCurLocation = mLocationManager
-                                .getLastKnownLocation(LocationManager.GPS_PROVIDER);
-                        if (mCurLocation != null) {
-                            double[] lastLocations = FmUtils.getLastSearchedLocation(mContext);
-                            float distance[] = new float[2];
-                            Location.distanceBetween(lastLocations[0], lastLocations[1],
-                                    mCurLocation.getLatitude(), mCurLocation.getLongitude(),
-                                    distance);
-                            float searchedDistance = distance[0];
-                            boolean exceed =
-                                    searchedDistance > FmUtils.LOCATION_DISTANCE_EXCEED;
-                            mService.setDistanceExceed(exceed);
-                            FmUtils.setLastSearchedLocation(mContext, mCurLocation.getLatitude(),
-                                    mCurLocation.getLongitude());
-                        }
-                    }
-
-                    mService.startScanAsync();
-                }
-                break;
-            default:
-                break;
+    /** LightningOS: Scan button (was the refresh menu item). */
+    private void startScan() {
+        if (null == mService || mService.isScanning()) {
+            return;
         }
-        return super.onOptionsItemSelected(item);
+        refreshMenuItem(false);
+        mMyAdapter.swipResult(null);
+        findViewById(R.id.empty_tips).setVisibility(View.GONE);
+        mLvFavorites.setEmptyView(mSearchTips);
+        mSearchProgress.setIndeterminate(true);
+        if (isGpsOpen()) {
+            mCurLocation = mLocationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            if (mCurLocation != null) {
+                double[] lastLocations = FmUtils.getLastSearchedLocation(mContext);
+                float distance[] = new float[2];
+                Location.distanceBetween(lastLocations[0], lastLocations[1],
+                        mCurLocation.getLatitude(), mCurLocation.getLongitude(), distance);
+                mService.setDistanceExceed(distance[0] > FmUtils.LOCATION_DISTANCE_EXCEED);
+                FmUtils.setLastSearchedLocation(mContext, mCurLocation.getLatitude(),
+                        mCurLocation.getLongitude());
+            }
+        }
+        mService.startScanAsync();
     }
 
     @Override
@@ -273,6 +289,10 @@ public class FmFavoriteActivity extends Activity {
             }
             mCursor = cursor;
             notifyDataSetChanged();
+            if (mCountView != null) {
+                final int n = cursor == null ? 0 : cursor.getCount();
+                mCountView.setText(n == 0 ? "" : getString(R.string.fm_station_count, n));
+            }
         }
 
         @Override
@@ -295,72 +315,59 @@ public class FmFavoriteActivity extends Activity {
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
-            ViewHolder viewHolder = null;
+            // LightningOS: logo, name, frequency and a star; the playing station is highlighted
             if (null == convertView) {
-                viewHolder = new ViewHolder();
-                convertView = mInflater.inflate(R.layout.station_item, null);
-                viewHolder.mStationTypeView = (ImageView) convertView
-                        .findViewById(R.id.lv_station_type);
-                viewHolder.mStationFreqView = (TextView) convertView
-                        .findViewById(R.id.lv_station_freq);
-                viewHolder.mStationNameView = (TextView) convertView
-                        .findViewById(R.id.lv_station_name);
-                viewHolder.mStationRdsView = (TextView) convertView
-                        .findViewById(R.id.lv_station_rds);
-                viewHolder.mImgLayout = (RelativeLayout) convertView
-                        .findViewById(R.id.list_item_right);
-                convertView.setTag(viewHolder);
-            } else {
-                viewHolder = (ViewHolder) convertView.getTag();
+                convertView = mInflater.inflate(R.layout.lightning_station_row, parent, false);
             }
+            if (mCursor == null || !mCursor.moveToPosition(position)) {
+                return convertView;
+            }
+            final int stationFreq = mCursor.getInt(
+                    mCursor.getColumnIndex(FmStation.Station.FREQUENCY));
+            String name = mCursor.getString(
+                    mCursor.getColumnIndex(FmStation.Station.STATION_NAME));
+            final String rds = mCursor.getString(
+                    mCursor.getColumnIndex(FmStation.Station.RADIO_TEXT));
+            final int isFavorite = mCursor.getInt(
+                    mCursor.getColumnIndex(FmStation.Station.IS_FAVORITE));
+            if (null == name || "".equals(name)) {
+                name = mCursor.getString(
+                        mCursor.getColumnIndex(FmStation.Station.PROGRAM_SERVICE));
+            }
+            final boolean playing = stationFreq == FmStation.getCurrentStation(mContext)
+                    && mService != null && mService.getPowerStatus() == FmService.POWER_UP;
+            final String freq = FmUtils.formatStation(stationFreq);
 
-            if (mCursor != null && mCursor.moveToFirst()) {
-                mCursor.moveToPosition(position);
-                final int stationFreq = mCursor.getInt(mCursor
-                        .getColumnIndex(FmStation.Station.FREQUENCY));
-                String name = mCursor.getString(mCursor
-                        .getColumnIndex(FmStation.Station.STATION_NAME));
-                String rds = mCursor.getString(mCursor
-                        .getColumnIndex(FmStation.Station.RADIO_TEXT));
-                final int isFavorite = mCursor.getInt(mCursor
-                        .getColumnIndex(FmStation.Station.IS_FAVORITE));
+            ImageView logo = (ImageView) convertView.findViewById(R.id.fm_row_logo);
+            logo.setBackground(null);
+            logo.setPadding(0, 0, 0, 0);
+            logo.setImageTintList(null);
+            logo.setImageDrawable(StationLogo.drawable(FmFavoriteActivity.this, name,
+                    stationFreq, playing));
+            TextView title = (TextView) convertView.findViewById(R.id.fm_row_title);
+            title.setText(TextUtils.isEmpty(name) ? getString(R.string.fm_unnamed) : name);
+            String sub = getString(playing ? R.string.fm_station_playing : R.string.fm_station_freq,
+                    freq);
+            if (!TextUtils.isEmpty(rds) && !playing) {
+                sub = sub + " · " + rds;
+            }
+            ((TextView) convertView.findViewById(R.id.fm_row_subtitle)).setText(sub);
+            convertView.setActivated(playing);
 
-                if (null == name || "".equals(name)) {
-                    name = mCursor.getString(mCursor
-                            .getColumnIndex(FmStation.Station.PROGRAM_SERVICE));
-                }
-
-                if (rds == null || rds.equals("")) {
-                    viewHolder.mStationRdsView.setVisibility(View.GONE);
-                } else {
-                    viewHolder.mStationRdsView.setVisibility(View.VISIBLE);
-                }
-
-                viewHolder.mStationFreqView.setText(FmUtils.formatStation(stationFreq));
-                viewHolder.mStationNameView.setText(name);
-                viewHolder.mStationRdsView.setText(rds);
+            ImageButton star = (ImageButton) convertView.findViewById(R.id.fm_row_action);
+            star.setImageResource(isFavorite != 0 ? R.drawable.ic_fm_star
+                    : R.drawable.ic_fm_star_border);
+            star.setImageTintList(getColorStateList(isFavorite != 0 ? R.color.fm_primary
+                    : R.color.fm_on_surface_variant));
+            star.setContentDescription(getString(isFavorite != 0
+                    ? R.string.fm_menu_remove_favorite : R.string.fm_chip_save));
+            star.setOnClickListener(v -> {
                 if (0 == isFavorite) {
-                    viewHolder.mStationTypeView.setImageResource(R.drawable.btn_fm_favorite_off);
-                    viewHolder.mStationTypeView.setColorFilter(Color.BLACK,
-                            PorterDuff.Mode.SRC_ATOP);
-                    viewHolder.mStationTypeView.setAlpha(0.54f);
+                    addFavorite(stationFreq);
                 } else {
-                    viewHolder.mStationTypeView.setImageResource(R.drawable.btn_fm_favorite_on);
-                    viewHolder.mStationTypeView.setColorFilter(null);
-                    viewHolder.mStationTypeView.setAlpha(1.0f);
+                    deleteFavorite(stationFreq);
                 }
-
-                viewHolder.mImgLayout.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (0 == isFavorite) {
-                            addFavorite(stationFreq);
-                        } else {
-                            deleteFavorite(stationFreq);
-                        }
-                    }
-                });
-            }
+            });
             return convertView;
         }
 
@@ -382,6 +389,7 @@ public class FmFavoriteActivity extends Activity {
         // update the station name and station type in database
         // according the frequency
         FmStation.addToFavorite(mContext, stationFreq);
+        FmWidget.updateAll(mContext);
         mMyAdapter.swipResult(getData());
     }
 
@@ -392,6 +400,7 @@ public class FmFavoriteActivity extends Activity {
         // TODO it's on UI thread, change to sub thread
         // update the station type from favorite to searched.
         FmStation.removeFromFavorite(mContext, stationFreq);
+        FmWidget.updateAll(mContext);
         mMyAdapter.swipResult(getData());
     }
 
@@ -526,6 +535,10 @@ public class FmFavoriteActivity extends Activity {
 
     private void refreshMenuItem(boolean enabled) {
         // action menu
+        if (mScanButton != null) {
+            mScanButton.setEnabled(enabled);
+            mScanButton.setText(enabled ? R.string.fm_scan : R.string.fm_scanning);
+        }
         if (mMenuRefresh != null) {
             mMenuRefresh.setEnabled(enabled);
             resetMenuTitleColor(enabled);

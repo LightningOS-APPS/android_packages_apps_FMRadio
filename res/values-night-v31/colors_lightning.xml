@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- LightningOS: wallpaper (Material You) colours, dark theme -->
+<resources>
+    <color name="fm_surface">@android:color/system_neutral1_900</color>
+    <color name="fm_container">@android:color/system_neutral1_800</color>
+    <color name="fm_container_high">@android:color/system_neutral2_800</color>
+    <color name="fm_primary">@android:color/system_accent1_200</color>
+    <color name="fm_on_primary">@android:color/system_accent1_800</color>
+    <color name="fm_primary_container">@android:color/system_accent1_700</color>
+    <color name="fm_on_primary_container">@android:color/system_accent1_100</color>
+    <color name="fm_secondary_container">@android:color/system_accent2_700</color>
+    <color name="fm_on_secondary_container">@android:color/system_accent2_100</color>
+    <color name="fm_tertiary_container">@android:color/system_accent3_700</color>
+    <color name="fm_on_tertiary_container">@android:color/system_accent3_100</color>
+    <color name="fm_on_surface">@android:color/system_neutral1_100</color>
+    <color name="fm_on_surface_variant">@android:color/system_neutral2_200</color>
+    <color name="fm_outline">@android:color/system_neutral2_400</color>
+    <color name="fm_outline_variant">@android:color/system_neutral2_700</color>
+</resources>
