@@ -15,7 +15,7 @@
     <string name="fm_chip_save">Save</string>
     <string name="fm_chip_saved">Saved</string>
     <string name="fm_chip_speaker">Speaker</string>
-    <string name="fm_chip_headphones">Headphones</string>
+    <string name="fm_chip_headphones">Headset</string>
     <string name="fm_chip_record">Record</string>
     <string name="fm_favorites">Favourites</string>
     <string name="fm_favorites_empty">Tap Save to pin a station here</string>
