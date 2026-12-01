@@ -28,7 +28,7 @@ android {
         minSdk = 31
         targetSdk = 35
         versionCode = 3
-        versionName = "1.0-lightning"
+        versionName = "2.0-lightning"
     }
     buildTypes {
         getByName("debug") { applicationIdSuffix = ".dev" }
