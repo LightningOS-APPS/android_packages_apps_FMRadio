@@ -1622,6 +1622,7 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
         cancelSleepTimer();
         stopDemoAudio();
         FmWidget.updateAll(this);
+        FmTileService.refresh(this);
         mAudioManager.setParameters("AudioFmPreStop=0");
         setMute(true);
         mMediaSession.setMediaButtonReceiver(null);
@@ -2412,6 +2413,7 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
         // LightningOS: keep the home screen widget in step
         sPoweredUp = (mPowerStatus == POWER_UP);
         FmWidget.updateAll(mContext);
+        FmTileService.refresh(mContext);
         if (!mRecords.isEmpty()) {
             synchronized (mRecords) {
                 Iterator<Record> iterator = mRecords.iterator();

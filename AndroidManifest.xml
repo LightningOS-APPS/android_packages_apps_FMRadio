@@ -61,6 +61,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- LightningOS: long-press the Quick Settings tile to open the app -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".FmFavoriteActivity"
@@ -98,6 +102,21 @@
             android:exported="false"
             android:label="@string/fm_recordings_title"
             android:theme="@style/AppTheme" />
+
+        <!-- LightningOS: Quick Settings tile -->
+        <service
+            android:name=".FmTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_fm_radio"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
 
         <!-- LightningOS: home screen widget -->
         <receiver

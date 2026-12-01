@@ -88,6 +88,7 @@ public final class StationEditor {
             FmStation.insertStationToDb(c, values);
         }
         FmWidget.updateAll(c);
+        FmTileService.refresh(c);
     }
 
     /** Favourite stations, or every station when there are no favourites, in order. */
