@@ -32,7 +32,7 @@ public class ChangelogActivity extends Activity {
 
     /** Newest first. */
     private static final Release[] RELEASES = {
-            new Release("2.1", R.string.changelog_2_1_title, R.array.changelog_2_1),
+            new Release("1.0", R.string.changelog_1_0_title, R.array.changelog_1_0),
     };
 
     private static final String PREFS = "lightning";
