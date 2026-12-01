@@ -491,9 +491,17 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
      */
     public boolean isBluetoothHeadsetInUse() {
         BluetoothAdapter btAdapter = BluetoothAdapter.getDefaultAdapter();
-        int a2dpState = btAdapter.getProfileConnectionState(BluetoothProfile.HEADSET);
-        return (BluetoothProfile.STATE_CONNECTED == a2dpState
-                || BluetoothProfile.STATE_CONNECTING == a2dpState);
+        if (btAdapter == null) {
+            return false;
+        }
+        try {
+            int a2dpState = btAdapter.getProfileConnectionState(BluetoothProfile.HEADSET);
+            return (BluetoothProfile.STATE_CONNECTED == a2dpState
+                    || BluetoothProfile.STATE_CONNECTING == a2dpState);
+        } catch (SecurityException e) {
+            // LightningOS: test builds don't get the Bluetooth permission
+            return false;
+        }
     }
 
     private synchronized void startRender() {
