@@ -80,6 +80,7 @@ public class FmMainActivity extends Activity {
     private static final int MENU_STATIONS = 1;
     private static final int MENU_RECORDINGS = 2;
     private static final int MENU_RENAME = 3;
+    private static final int MENU_WHATS_NEW = 4;
 
     private static final int[] SLEEP_MINUTES = { 0, 15, 30, 45, 60, 90 };
 
@@ -336,6 +337,9 @@ public class FmMainActivity extends Activity {
         readTuneExtra(getIntent());
         refreshStationUI(mCurrentStation);
         refreshControls(false);
+        if (savedInstanceState == null) {
+            ChangelogActivity.showIfUpdated(this);
+        }
     }
 
     @Override
@@ -488,6 +492,7 @@ public class FmMainActivity extends Activity {
         menu.getMenu().add(0, MENU_STATIONS, 0, R.string.fm_menu_stations);
         menu.getMenu().add(0, MENU_RECORDINGS, 1, R.string.fm_menu_recordings);
         menu.getMenu().add(0, MENU_RENAME, 2, R.string.fm_menu_rename);
+        menu.getMenu().add(0, MENU_WHATS_NEW, 3, R.string.whats_new);
         menu.getMenu().findItem(MENU_STATIONS).setEnabled(mControlsEnabled);
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
@@ -499,6 +504,9 @@ public class FmMainActivity extends Activity {
                     break;
                 case MENU_RENAME:
                     StationEditor.rename(this, mCurrentStation, this::onStationsChanged);
+                    break;
+                case MENU_WHATS_NEW:
+                    startActivity(new Intent(this, ChangelogActivity.class));
                     break;
                 default:
                     break;

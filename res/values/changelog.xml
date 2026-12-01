@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="whats_new">What\'s new</string>
+    <string name="changelog_version">Version %1$s</string>
+
+    <!-- Newest first. Add a new array and list it in ChangelogActivity.java for each release. -->
+    <string name="changelog_2_1_title">LightningOS redesign</string>
+    <string-array name="changelog_2_1">
+        <item>New now playing screen: the frequency sits in a wavy shape that turns while the radio plays</item>
+        <item>Drag the dial to fine-tune, or tap either side to step 0.1 MHz</item>
+        <item>Jump between saved stations with the skip buttons</item>
+        <item>Station logos made from each station\'s initials</item>
+        <item>Tap a station\'s name to rename it; long-press stations and favourites for more</item>
+        <item>Favourites row on the main screen</item>
+        <item>Sleep timer: tap the moon to turn the radio off later</item>
+        <item>Recordings screen with a built-in player, rename and delete (⋮ → Recordings)</item>
+        <item>Home screen widget with your favourites</item>
+        <item>Quick Settings tile</item>
+        <item>Your wallpaper colours, in light and dark</item>
+    </string-array>
+</resources>

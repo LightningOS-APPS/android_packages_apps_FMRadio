@@ -27,8 +27,8 @@ android {
         applicationId = "com.android.fmradio"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0-lightning"
+        versionCode = 3
+        versionName = "2.1-lightning"
     }
     buildTypes {
         getByName("debug") { applicationIdSuffix = ".dev" }
