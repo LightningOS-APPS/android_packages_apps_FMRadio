@@ -86,9 +86,9 @@ public class FmWidget extends AppWidgetProvider {
                     FmUtils.formatStation(station));
 
             final RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_fm);
-            final int logoPx = (int) (44 * context.getResources().getDisplayMetrics().density);
+            final int logoPx = (int) (56 * context.getResources().getDisplayMetrics().density);
             v.setImageViewBitmap(R.id.widget_logo,
-                    StationLogo.bitmap(context, name, station, on, logoPx));
+                    StationLogo.bitmap(context, name, station, on, logoPx, true));
             v.setTextViewText(R.id.widget_name, TextUtils.isEmpty(name) ? freq : name);
             v.setTextViewText(R.id.widget_status, (TextUtils.isEmpty(name) ? "" : freq + " · ")
                     + context.getString(on ? R.string.fm_status_playing : R.string.fm_status_off));

@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -70,6 +71,12 @@ public final class StationLogo {
 
     /** A logo drawable. {@code highlight} uses the strong primary colours (now playing). */
     public static Drawable drawable(Context c, String name, int station, boolean highlight) {
+        return drawable(c, name, station, highlight, false);
+    }
+
+    /** Like {@link #drawable}, optionally in the wavy "cookie" shape used on the main screen. */
+    public static Drawable drawable(Context c, String name, int station, boolean highlight,
+            boolean cookie) {
         final String text = initials(name);
         final int bg;
         final int fg;
@@ -83,14 +90,20 @@ public final class StationLogo {
             fg = c.getColor(FG[i]);
         }
         return new LogoDrawable(text != null ? text : FmUtils.formatStation(station),
-                text == null, bg, fg);
+                text == null, bg, fg, cookie);
     }
 
     /** The same logo as a bitmap, for notifications and widgets. */
     public static Bitmap bitmap(Context c, String name, int station, boolean highlight,
             int sizePx) {
+        return bitmap(c, name, station, highlight, sizePx, false);
+    }
+
+    /** Bitmap version, optionally in the cookie shape (widgets can't draw custom shapes). */
+    public static Bitmap bitmap(Context c, String name, int station, boolean highlight,
+            int sizePx, boolean cookie) {
         final Bitmap b = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
-        final Drawable d = drawable(c, name, station, highlight);
+        final Drawable d = drawable(c, name, station, highlight, cookie);
         d.setBounds(0, 0, sizePx, sizePx);
         d.draw(new Canvas(b));
         return b;
@@ -99,14 +112,17 @@ public final class StationLogo {
     private static final class LogoDrawable extends Drawable {
         private final String mText;
         private final boolean mSmall;
+        private final boolean mCookie;
+        private final Path mPath = new Path();
         private final Paint mBg = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mFg = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRect = new RectF();
         private final Rect mTextBounds = new Rect();
 
-        LogoDrawable(String text, boolean small, int bg, int fg) {
+        LogoDrawable(String text, boolean small, int bg, int fg, boolean cookie) {
             mText = text;
             mSmall = small;
+            mCookie = cookie;
             mBg.setColor(bg);
             mFg.setColor(fg);
             mFg.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -119,9 +135,31 @@ public final class StationLogo {
             final float size = Math.min(b.width(), b.height());
             mRect.set(b.centerX() - size / 2f, b.centerY() - size / 2f,
                     b.centerX() + size / 2f, b.centerY() + size / 2f);
-            final float r = size * 0.32f;
-            canvas.drawRoundRect(mRect, r, r, mBg);
-            mFg.setTextSize(size * (mSmall ? 0.27f : 0.38f));
+            if (mCookie) {
+                // same 9-lobe wavy shape as the main screen
+                final float cx = mRect.centerX();
+                final float cy = mRect.centerY();
+                final float depth = 0.07f;
+                final float base = size / 2f / (1f + depth);
+                mPath.reset();
+                for (int i = 0; i <= 180; i++) {
+                    final double t = 2 * Math.PI * i / 180;
+                    final double rr = base * (1 + depth * Math.cos(9 * t - Math.PI / 2));
+                    final float x = (float) (cx + rr * Math.cos(t));
+                    final float y = (float) (cy + rr * Math.sin(t));
+                    if (i == 0) {
+                        mPath.moveTo(x, y);
+                    } else {
+                        mPath.lineTo(x, y);
+                    }
+                }
+                mPath.close();
+                canvas.drawPath(mPath, mBg);
+            } else {
+                final float r = size * 0.32f;
+                canvas.drawRoundRect(mRect, r, r, mBg);
+            }
+            mFg.setTextSize(size * (mSmall ? 0.25f : (mCookie ? 0.34f : 0.38f)));
             mFg.getTextBounds(mText, 0, mText.length(), mTextBounds);
             canvas.drawText(mText, mRect.centerX(), mRect.centerY() - mTextBounds.exactCenterY(),
                     mFg);
