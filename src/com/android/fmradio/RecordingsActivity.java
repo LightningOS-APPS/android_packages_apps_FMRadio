@@ -436,6 +436,16 @@ public class RecordingsActivity extends Activity {
             }
             ((TextView) v.findViewById(R.id.fm_row_subtitle)).setText(sub);
             v.setActivated(current);
+            // tapping the row or the round play button plays the recording
+            final View.OnClickListener playClick = b -> {
+                if (f.equals(mPlaying)) {
+                    togglePause();
+                } else {
+                    play(f);
+                }
+            };
+            v.setOnClickListener(playClick);
+            icon.setOnClickListener(playClick);
 
             final ImageButton more = v.findViewById(R.id.fm_row_action);
             more.setImageResource(R.drawable.ic_fm_more);
