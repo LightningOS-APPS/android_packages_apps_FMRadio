@@ -860,7 +860,7 @@ public class FmMainActivity extends Activity implements FmFavoriteEditDialog.Edi
      * @return true or false indicate antenna available or not
      */
     private boolean isAntennaAvailable() {
-        if (FmUtils.hasBuiltInFmAntennaSupport()) {
+        if (FmTuner.DEMO || FmUtils.hasBuiltInFmAntennaSupport()) {
             return true;
         }
         return mAudioManager.isWiredHeadsetOn();
