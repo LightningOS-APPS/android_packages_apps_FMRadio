@@ -13,6 +13,11 @@ devManifest.writeText(
         // a test build can't join the system user
         .replace(Regex("\\s+android:sharedUserId=\"[^\"]+\""), "")
         .replace(Regex("<uses-sdk[^>]*/>", RegexOption.DOT_MATCHES_ALL), "")
+        // test builds show crashes on screen (see CrashActivity.java)
+        .replace("</application>", """
+        <activity android:name=".CrashActivity" android:process=":crash"
+            android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
+    </application>""")
 )
 
 android {

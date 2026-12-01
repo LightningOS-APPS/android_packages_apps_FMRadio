@@ -486,6 +486,7 @@ public class FmMainActivity extends Activity implements FmFavoriteEditDialog.Edi
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        CrashActivity.install(this);
         // Bind the activity to FM audio stream.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         setContentView(R.layout.main);
