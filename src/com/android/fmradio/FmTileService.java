@@ -8,6 +8,14 @@ import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.service.quicksettings.Tile;
@@ -54,6 +62,55 @@ public class FmTileService extends TileService {
         }
     }
 
+    private Icon mCookieIcon;
+
+    /**
+     * The tile icon: the wavy cookie shape from the main screen with a radio cut out of it.
+     * The system tints tile icons, so the shape is drawn as a mask.
+     */
+    private Icon cookieIcon() {
+        if (mCookieIcon != null) {
+            return mCookieIcon;
+        }
+        final int size = (int) (24 * getResources().getDisplayMetrics().density);
+        final Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        final Canvas canvas = new Canvas(bitmap);
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.WHITE);
+
+        final float c = size / 2f;
+        final float depth = 0.08f;
+        final float base = size / 2f / (1f + depth);
+        final Path path = new Path();
+        for (int i = 0; i <= 180; i++) {
+            final double t = 2 * Math.PI * i / 180;
+            final double r = base * (1 + depth * Math.cos(9 * t - Math.PI / 2));
+            final float x = (float) (c + r * Math.cos(t));
+            final float y = (float) (c + r * Math.sin(t));
+            if (i == 0) {
+                path.moveTo(x, y);
+            } else {
+                path.lineTo(x, y);
+            }
+        }
+        path.close();
+        canvas.drawPath(path, paint);
+
+        // punch the radio symbol out of the middle
+        final Drawable radio = getDrawable(R.drawable.ic_fm_radio);
+        if (radio != null) {
+            final int glyph = (int) (size * 0.52f);
+            final Bitmap mask = Bitmap.createBitmap(glyph, glyph, Bitmap.Config.ARGB_8888);
+            radio.setBounds(0, 0, glyph, glyph);
+            radio.draw(new Canvas(mask));
+            final Paint cut = new Paint(Paint.ANTI_ALIAS_FLAG);
+            cut.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
+            canvas.drawBitmap(mask, c - glyph / 2f, c - glyph / 2f, cut);
+        }
+        mCookieIcon = Icon.createWithBitmap(bitmap);
+        return mCookieIcon;
+    }
+
     private void updateTile() {
         final Tile tile = getQsTile();
         if (tile == null) {
@@ -63,7 +120,7 @@ public class FmTileService extends TileService {
         final int station = FmStation.getCurrentStation(this);
         final String name = FmStation.getStationName(this, station);
         final String freq = getString(R.string.fm_station_freq, FmUtils.formatStation(station));
-        tile.setIcon(Icon.createWithResource(this, R.drawable.ic_fm_radio));
+        tile.setIcon(cookieIcon());
         tile.setLabel(getString(R.string.app_name));
         tile.setSubtitle(on ? (TextUtils.isEmpty(name) ? freq : name)
                 : getString(R.string.fm_widget_off));
