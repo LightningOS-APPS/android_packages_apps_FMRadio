@@ -246,7 +246,16 @@ public class FmRecorder implements AudioRecorder.Callback {
         }
         mIsRecordingFileSaved = true;
         // insert recording file info to database
-        addRecordingToDatabase(context);
+        try {
+            addRecordingToDatabase(context);
+        } catch (RuntimeException e) {
+            // LightningOS: apps without system rights may not write file paths into the
+            // media database (Android 11+). The file is already saved; let the media
+            // scanner list it instead.
+            Log.w(TAG, "saveRecording, media database refused the entry", e);
+            MediaScannerConnection.scanFile(context, new String[] { mRecordFile.getPath() },
+                    null, null);
+        }
     }
 
     /**
